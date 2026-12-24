@@ -1,0 +1,36 @@
+#!/bin/bash
+
+# Stand-in for curl, without access to Amazon. Answers the requests of alexa_remote_control.sh and
+# writes a line "<serial number>|<value>" to ${TEST_DIR}/received for every command.
+
+while [ $# -gt 0 ] ; do
+	case "$1" in
+		https://*)
+			URL=$1
+			;;
+		-d)
+			DATA=$2
+			shift
+			;;
+	esac
+	shift
+done
+
+case "$URL" in
+	*/api/customer-status)
+		printf 200
+		;;
+	*/api/users/me)
+		echo '{ "id": "CUSTOMER" }'
+		;;
+	*/api/behaviors/preview)
+		jq -r '.sequenceJson | fromjson | .startNode.nodesToExecute[].operationPayload | "\(.deviceSerialNumber)|\(.value)"' "${DATA#@}" >> "$TEST_DIR/received"
+		;;
+	*/api/np/player*)
+		echo "$URL" >> "$TEST_DIR/player"
+		echo '{ "playerInfo": { "state": "IDLE" } }'
+		;;
+	*)
+		echo "Unexpected request: $URL" >> "$TEST_DIR/received"
+		;;
+esac
