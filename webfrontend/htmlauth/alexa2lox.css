@@ -1,0 +1,126 @@
+/* Alexa2Lox plugin. Colors follow the LoxBerry theme (design-tokens.css), the
+   second value is for LoxBerry versions without themes. */
+.ax {
+	--ink: var(--lb-text, #1d2b36); --ground: #fff;
+	--soft: color-mix(in srgb, var(--ink) 74%, transparent);
+	--rule: color-mix(in srgb, var(--ink) 16%, transparent);
+	--edge: color-mix(in srgb, var(--ink) 50%, transparent);
+	--faint: color-mix(in srgb, var(--ink) 6%, transparent);
+	--main: #00658f; --on-main: #fff; --error: #b3261e; --ok: #2f6f1c;
+	--ring: #12b5ea; --body: #2b3a45; --unlit: #52636f;
+	max-width: 900px; margin: 0 auto; padding: 8px 0 48px;
+	color: var(--ink); font-family: var(--lb-font, system-ui, sans-serif); font-size: 16px; line-height: 1.5; text-align: left;
+}
+.theme-glass .ax, .theme-dark .ax {
+	--ground: #1b2a33; --main: #8fd6f5; --on-main: #06202f; --error: #ffb3aa; --ok: #a5e08a; --body: #0c151b; --unlit: #60727e;
+	--soft: color-mix(in srgb, var(--ink) 82%, transparent);
+}
+.ax *, .ax *::before, .ax *::after { box-sizing: border-box; text-shadow: none !important; }
+.ax [hidden] { display: none !important; }
+.ax h2 { margin: 40px 0 8px; color: inherit; font-family: inherit; font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
+.ax > :first-child > h2:first-child { margin-top: 0; }
+.ax p { margin: 0 0 12px; }
+.ax a:not(.ax-btn) { color: inherit !important; font-weight: 600; text-underline-offset: 3px; }
+.ax code { font-family: ui-monospace, Consolas, monospace; font-size: .95em; color: inherit; background: none; overflow-wrap: anywhere; }
+.ax :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.ax-text { max-width: 70ch; }
+.ax-soft { max-width: 70ch; color: var(--soft); }
+.ax .ax-label { display: block; margin: 0 0 6px; padding: 0; color: inherit; font-size: 1rem; font-weight: 600; }
+
+/* ---- State of the connection ---- */
+.ax .ax-state { margin: 0 0 22px; }
+.ax .ax-state { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.ax :is(.ax-state span, .ax-msg) { color: var(--soft); }
+.ax :is(.ax-state span, .ax-msg)[data-kind=ok] { color: var(--ok); font-weight: 600; }
+.ax :is(.ax-state span, .ax-msg)[data-kind=error] { color: var(--error); font-weight: 600; }
+
+/* ---- Say or do ---- */
+.ax-mode { display: flex; gap: 28px; margin: 0 0 20px; }
+.ax .ax-mode label { position: relative; margin: 0; cursor: pointer; }
+.ax .ax-mode input { position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ax-mode span { display: block; padding: 6px 0; border-bottom: 3px solid transparent; color: var(--soft); font-size: 1.15rem; }
+.ax-mode input:checked + span { border-color: var(--ring); color: var(--ink); font-weight: 700; }
+.ax-mode input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
+.ax textarea#text { display: block; width: 100%; min-height: 104px; margin: 0; padding: 14px 18px; border: 1px solid var(--edge); border-radius: 14px; background: var(--lb-input-bg, var(--ground)); color: var(--ink); font: 400 1.5rem/1.4 var(--lb-font, system-ui, sans-serif); box-shadow: none; resize: vertical; }
+.ax-do { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+
+/* ---- Echos: the light ring shows who will speak ---- */
+.ax fieldset { min-width: 0; margin: 26px 0 18px; padding: 0; border: 0; }
+.ax-echos { display: flex; flex-wrap: wrap; gap: 14px 6px; margin-top: 10px; }
+.ax .ax-echo { position: relative; display: flex; flex-direction: column; align-items: center; width: 122px; margin: 0; padding: 8px 4px; border-radius: 12px; font-size: .95rem; line-height: 1.3; text-align: center; cursor: pointer; }
+.ax .ax-echo:hover { background: var(--faint); }
+.ax .ax-echo input { position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ax-echo:has(input:focus-visible) { outline: 3px solid var(--ring); outline-offset: 1px; }
+.ax-name { margin-top: 10px; overflow-wrap: anywhere; }
+.ax-echo:has(input:checked) .ax-name { font-weight: 700; }
+.ax-echo small { color: var(--soft); font-size: .85rem; }
+.ax-dev { position: relative; display: block; width: 68px; height: 68px; border-radius: 50%; background: var(--body); }
+.ax-dev::before { position: absolute; inset: 6px; border-radius: 50%; background: var(--unlit); content: ''; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
+.ax-offline .ax-dev { opacity: .5; }
+.ax-show { width: 92px; height: 58px; margin: 5px 0; border-radius: 9px; }
+.ax-show::before { inset: auto 10px 7px; height: 5px; border-radius: 3px; -webkit-mask: none; mask: none; }
+.ax-spot::after { position: absolute; inset: 20px; border-radius: 50%; background: var(--unlit); content: ''; }
+.ax-group, .ax-all { width: 60px; height: 60px; margin: 4px 22px 4px 0; box-shadow: 11px 0 0 -4px var(--ground), 13px 0 0 -3px var(--unlit); }
+.ax-group { box-shadow: 18px 0 0 -8px var(--unlit); }
+.ax-all { margin: 4px 26px 4px 0; box-shadow: 16px 0 0 -7px var(--unlit), 27px 0 0 -14px var(--unlit); }
+.ax-echo input:checked + .ax-dev { opacity: 1; }
+.ax-echo input:checked + .ax-dev::before { background: var(--ring); }
+.ax-echo input:checked + .ax-dev:not(.ax-group, .ax-all) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent), 0 3px 18px 2px color-mix(in srgb, var(--ring) 45%, transparent); }
+.ax-busy input:checked + .ax-dev::before { background: conic-gradient(var(--ring), #0a3f9c 40%, #0a3f9c 60%, var(--ring)); animation: ax-turn 1.1s linear infinite; }
+.ax-busy input:checked + .ax-show::before { background: linear-gradient(90deg, #0a3f9c, var(--ring), #0a3f9c); animation: ax-pulse 1.1s ease-in-out infinite alternate; }
+@keyframes ax-turn { to { transform: rotate(1turn); } }
+@keyframes ax-pulse { from { opacity: .35; } }
+
+.ax-volume { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 44px; margin-bottom: 14px; }
+.ax .ax-volume label { display: flex; align-items: center; gap: 10px; margin: 0; cursor: pointer; }
+.ax .ax-volume input[type=checkbox] { position: static; flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--main); }
+.ax-volume > span { display: flex; align-items: center; gap: 12px; }
+.ax .ax-volume input[type=range] { width: 220px; height: 30px; margin: 0; accent-color: var(--main); }
+.ax-volume output { min-width: 3ch; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---- Commands for Loxone ---- */
+.ax-loxone dl { margin: 18px 0 12px; }
+.ax-loxone dl > div { margin: 0; padding: 12px 0; border-top: 1px solid var(--rule); }
+.ax-loxone dl > div:last-child { border-bottom: 1px solid var(--rule); }
+.ax-loxone dt { font-weight: 600; }
+.ax-loxone dd { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0; }
+.ax-loxone dd .ax-btn { flex: none; min-width: 108px; }
+
+/* ---- Fields, buttons, table ---- */
+.ax :is(input[type=text], input[type=password], select) { width: 100%; height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--lb-input-bg, var(--ground)); color: var(--ink); font-size: 1rem; box-shadow: none; }
+.ax select { appearance: auto; }
+.ax :is(option, optgroup) { background: var(--ground); color: var(--ink); }
+.ax input::placeholder { color: var(--soft); opacity: 1; }
+.ax input.ax-short { width: 100px; }
+.ax .ax-btn { display: inline-block; min-height: 44px; margin: 0; padding: 9px 20px; border: 1px solid var(--edge); border-radius: 8px; background: transparent; color: var(--ink); font: 600 1rem/1.5 var(--lb-font, system-ui, sans-serif); text-decoration: none; cursor: pointer; box-shadow: none; }
+.ax .ax-btn:hover { border-color: var(--ink); background: var(--faint); }
+.ax .ax-btn.ax-main { border-color: var(--main); background: var(--main); color: var(--on-main) !important; }
+.ax .ax-btn.ax-main:hover { background: color-mix(in srgb, var(--main) 88%, var(--ink)); }
+.ax .ax-btn:disabled { opacity: .55; cursor: default; }
+.ax .ax-link { min-height: 32px; padding: 2px 0; border: 0; background: none; color: var(--ink); font: 600 1rem/1.5 var(--lb-font, system-ui, sans-serif); text-decoration: underline; text-underline-offset: 3px; box-shadow: none; cursor: pointer; }
+.ax .ax-link:disabled { opacity: .55; }
+.ax-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+#setup .ax-btn { margin-right: 16px; }
+.ax .ax-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 4px 24px; margin: 20px 0; }
+.ax .ax-row > label { margin: 0; padding-top: 10px; font-weight: 600; }
+.ax-row p { margin: 6px 0 0 !important; }
+.ax-with { display: flex; gap: 10px; }
+.ax-with .ax-btn { flex: none; min-width: 112px; }
+.ax details { margin-top: 30px; }
+.ax summary { width: fit-content; padding: 6px 0; font-weight: 600; cursor: pointer; }
+.ax table { width: 100%; margin: 6px 0; border-collapse: collapse; background: none; }
+.ax :is(th, td) { padding: 7px 14px 7px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: inherit; font-size: .95rem; font-weight: 400; text-align: left; word-break: normal; overflow-wrap: break-word; }
+.ax thead th { color: var(--soft); }
+.ax tbody th { font-weight: 600; }
+
+@media (max-width: 760px) {
+	.ax textarea#text { font-size: 1.25rem; }
+	.ax-do, .ax .ax-row { grid-template-columns: minmax(0, 1fr); }
+	.ax .ax-row > label { padding: 0; }
+	.ax-echos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+	.ax .ax-echo { width: auto; }
+	.ax-loxone dd { flex-direction: column; align-items: flex-start; gap: 8px; }
+	.ax :is(th, td):nth-child(4) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ax *::before { animation: none !important; } }
+@media (forced-colors: active) { .ax-dev, .ax-dev::before { forced-color-adjust: none; } }
