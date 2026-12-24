@@ -165,10 +165,11 @@ exit(0);
 
 function alexaTTS ( $devicename, $text ) {
 		
+	// tts.sh calls alexa_remote_control.sh, one text after the other
 	$command = array ( 
-		LBPHTMLAUTHDIR."/alexa_remote_control.sh",
-		'-d "' . $devicename . '"',
-		'-e speak:"' . addslashes($text) . '"',
+		LBPHTMLAUTHDIR."/tts.sh",
+		quoteArg($devicename),
+		quoteArg($text),
 		'>/dev/null &'
 	);
 
@@ -176,6 +177,11 @@ function alexaTTS ( $devicename, $text ) {
 	echo join(' ', $command) . "\n";
 	exec(join(' ', $command));
 	usleep(200000); // 200ms
+}
+
+// escapeshellarg() cannot be used here, it removes umlauts because Apache runs with LANG=C
+function quoteArg ( $arg ) {
+	return "'" . str_replace( "'", "'\\''", $arg ) . "'";
 }
 
 
