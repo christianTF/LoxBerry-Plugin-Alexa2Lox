@@ -26,7 +26,7 @@ function read_amazon_creds()
 	 
 	// Set alexa_remote_control environments
 
-	$creds = file(LBPCONFIGDIR."/amazon.cfg", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+	$creds = is_readable(LBPCONFIGDIR."/amazon.cfg") ? file(LBPCONFIGDIR."/amazon.cfg", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : array();
 	if( !isset($creds) ) {
 		echo "Configfile amazon.cfg not found or empty";
 	} else {
