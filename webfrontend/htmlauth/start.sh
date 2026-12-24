@@ -134,11 +134,16 @@ if [ -n "$PARAM_EXECUTE" ] ; then
 	
 	PARAM_SET=true
 	echo Execute
-	query_device
-	if [ $? -eq 0 ] ; then
-		alexa_execute
-	else 
-		echo "Could not check device - skipping"
+	if [ "$DEVICE" = "ALL" ] ; then
+		# ALL is not in the devicelist, the original script sends the command to all devices
+		./alexa_remote_control.sh -d ALL -e "$PARAM_EXECUTE"
+	else
+		query_device
+		if [ $? -eq 0 ] ; then
+			alexa_execute
+		else 
+			echo "Could not check device - skipping"
+		fi
 	fi
 fi
 
