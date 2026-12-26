@@ -64,8 +64,16 @@ usermod -aG lpadmin loxberry
 
 echo "<INFO> Installing newest Lötzimmer Skript..."
 cd $LBPHTMLAUTH/$PDIR
-mv alexa_remote_control.sh  alexa_remote_control.sh.pluginorig
-wget https://raw.githubusercontent.com/thorsten-gehrig/alexa-remote-control/refs/heads/master/alexa_remote_control.sh
+# Keep the script of the plugin if the download fails or is not complete
+wget --timeout=20 --tries=3 -O alexa_remote_control.new https://raw.githubusercontent.com/thorsten-gehrig/alexa-remote-control/refs/heads/master/alexa_remote_control.sh
+if [ $? -eq 0 ] && grep -q '^check_status' alexa_remote_control.new && sh -n alexa_remote_control.new; then
+	mv alexa_remote_control.sh alexa_remote_control.sh.pluginorig
+	mv alexa_remote_control.new alexa_remote_control.sh
+	echo "<OK> Newest Lötzimmer Skript installed"
+else
+	rm -f alexa_remote_control.new
+	echo "<WARNING> Download failed, using the Lötzimmer Skript of the plugin"
+fi
 chown loxberry:loxberry alexa_remote_control.sh
 chmod +x alexa_remote_control.sh
 
