@@ -5,6 +5,12 @@
 ## Funktions-Definitionen
 ##
 
+# Wert an das MQTT Gateway senden (Topic ohne Basis-Topic, Wert)
+# jq maskiert Anführungszeichen usw., sonst wäre das JSON ungültig
+function send_mqtt {
+	jq -n -c --arg topic "$TOPIC/$1" --arg value "$2" '{ topic:$topic, value:$value, retain:"0" }' > /dev/udp/127.0.0.1/$MQTTUDP
+}
+
 # Devicetyp und Seriennummer aus Gerätename auslesen
 function query_device {
 
@@ -30,7 +36,10 @@ function query_device {
 	fi
 	
 	# Case-insensitive Suche nach Device machen, und den echten Devicenamen abfragen
-	DEVICE=$(jq --arg device "$DEVICE" -r '.devices[] | select( .accountName|ascii_downcase == $device) | .accountName' ${DEVLIST})
+	# ascii_downcase lässt Umlaute groß, ${DEVICE,,} je nach Locale nicht - deshalb hier À bis Þ mit umwandeln
+	DEVICE=$(jq --arg device "$DEVICE" -r '
+		def lower: ascii_downcase | explode | map(if . >= 192 and . <= 222 and . != 215 then . + 32 else . end) | implode;
+		.devices[] | select( (.accountName|lower) == ($device|lower) ) | .accountName' ${DEVLIST})
 	
 	DEVICETYPE=$(jq --arg device "${DEVICE}" -r '.devices[] | select(.accountName == $device) | .deviceType' ${DEVLIST})
 	DEVICESERIALNUMBER=$(jq --arg device "${DEVICE}" -r '.devices[] | select(.accountName == $device) | .serialNumber' ${DEVLIST})
@@ -73,18 +82,18 @@ function query_playerstate {
 	# jq alternative operator:
 	#	// empty ändert den String "null" in eine leere Ausgabe
 
-	Title=$(echo $PLAYER | jq -M -r '.playerInfo.infoText.title  // empty')
-	Album=$(echo $PLAYER | jq -e -M -r '.playerInfo.infoText.subText1 // empty')
-	Interpret=$(echo $PLAYER | jq -M -r '.playerInfo.infoText.subText2  // empty')
-	Volume=$(echo $PLAYER | jq -M -r '.playerInfo.volume.volume  // empty')
-	Muted=$(echo $PLAYER | jq -M -r '.playerInfo.volume.muted')
-	Repeat=$(echo $PLAYER | jq -M -r '.playerInfo.transport.repeat // empty')
-	Shuffle=$(echo $PLAYER | jq -M -r '.playerInfo.transport.shuffle // empty')
-	Bild=$(echo $PLAYER | jq -M -r '.playerInfo.mainArt.url // empty')
-	Status=$(echo $PLAYER | jq -M -r '.playerInfo.state // empty')
-	Mediaid=$(echo $PLAYER | jq -M -r '.playerInfo.mediaId // empty')
-	Queueid=$(echo $PLAYER | jq -M -r '.playerInfo.queueId // empty')
-	Provider=$(echo $PLAYER | jq -M -r '.playerInfo.provider.providerName // empty')
+	Title=$(echo "$PLAYER" | jq -M -r '.playerInfo.infoText.title  // empty')
+	Album=$(echo "$PLAYER" | jq -e -M -r '.playerInfo.infoText.subText1 // empty')
+	Interpret=$(echo "$PLAYER" | jq -M -r '.playerInfo.infoText.subText2  // empty')
+	Volume=$(echo "$PLAYER" | jq -M -r '.playerInfo.volume.volume  // empty')
+	Muted=$(echo "$PLAYER" | jq -M -r '.playerInfo.volume.muted | values')
+	Repeat=$(echo "$PLAYER" | jq -M -r '.playerInfo.transport.repeat // empty')
+	Shuffle=$(echo "$PLAYER" | jq -M -r '.playerInfo.transport.shuffle // empty')
+	Bild=$(echo "$PLAYER" | jq -M -r '.playerInfo.mainArt.url // empty')
+	Status=$(echo "$PLAYER" | jq -M -r '.playerInfo.state // empty')
+	Mediaid=$(echo "$PLAYER" | jq -M -r '.playerInfo.mediaId // empty')
+	Queueid=$(echo "$PLAYER" | jq -M -r '.playerInfo.queueId // empty')
+	Provider=$(echo "$PLAYER" | jq -M -r '.playerInfo.provider.providerName // empty')
 
 	echo Title:     $Title
 	echo Album:     $Album
@@ -99,20 +108,19 @@ function query_playerstate {
 	echo Queueid:   $Queueid
 	echo Provider:  $Provider
 
-	JSON_FORMAT='{ "topic":"%s", "value":"%s", "retain":"%s" }'
 	echo Sende an MQTT Gateway...
-	printf "$JSON_FORMAT" "$TOPIC/$DEVICE/title" "$Title" "0" > /dev/udp/127.0.0.1/$MQTTUDP
-	printf "$JSON_FORMAT" "$TOPIC/$DEVICE/album" "$Album" "0" > /dev/udp/127.0.0.1/$MQTTUDP
-	printf "$JSON_FORMAT" "$TOPIC/$DEVICE/artist" "$Interpret" "0" > /dev/udp/127.0.0.1/$MQTTUDP
-	printf "$JSON_FORMAT" "$TOPIC/$DEVICE/volume" "$Volume" "0" > /dev/udp/127.0.0.1/$MQTTUDP
-	printf "$JSON_FORMAT" "$TOPIC/$DEVICE/muted" "$Muted" "0" > /dev/udp/127.0.0.1/$MQTTUDP
-	printf "$JSON_FORMAT" "$TOPIC/$DEVICE/repeat" "$Repeat" "0" > /dev/udp/127.0.0.1/$MQTTUDP
-	printf "$JSON_FORMAT" "$TOPIC/$DEVICE/shuffle" "$huffle" "0" > /dev/udp/127.0.0.1/$MQTTUDP
-	printf "$JSON_FORMAT" "$TOPIC/$DEVICE/arturl" "$Bild" "0" > /dev/udp/127.0.0.1/$MQTTUDP
-	printf "$JSON_FORMAT" "$TOPIC/$DEVICE/state" "$Status" "0" > /dev/udp/127.0.0.1/$MQTTUDP
-	printf "$JSON_FORMAT" "$TOPIC/$DEVICE/mediaId" "$Mediaid" "0" > /dev/udp/127.0.0.1/$MQTTUDP
-	printf "$JSON_FORMAT" "$TOPIC/$DEVICE/queueId" "$Queueid" "0" > /dev/udp/127.0.0.1/$MQTTUDP
-	printf "$JSON_FORMAT" "$TOPIC/$DEVICE/providerName" "$Provider" "0" > /dev/udp/127.0.0.1/$MQTTUDP
+	send_mqtt "$DEVICE/title" "$Title"
+	send_mqtt "$DEVICE/album" "$Album"
+	send_mqtt "$DEVICE/artist" "$Interpret"
+	send_mqtt "$DEVICE/volume" "$Volume"
+	send_mqtt "$DEVICE/muted" "$Muted"
+	send_mqtt "$DEVICE/repeat" "$Repeat"
+	send_mqtt "$DEVICE/shuffle" "$Shuffle"
+	send_mqtt "$DEVICE/arturl" "$Bild"
+	send_mqtt "$DEVICE/state" "$Status"
+	send_mqtt "$DEVICE/mediaId" "$Mediaid"
+	send_mqtt "$DEVICE/queueId" "$Queueid"
+	send_mqtt "$DEVICE/providerName" "$Provider"
 
 ## Alte Konvertierungen der Stati
 
@@ -400,9 +408,8 @@ function query_shoppinglist
 	local JoinedElements=$(implode " $listDelimiter " "${Elements[@]}")
 	echo "$JoinedElements"
 	
-	JSON_FORMAT='{ "topic":"%s", "value":"%s", "retain":"%s" }'
 	echo Sende an MQTT Gateway...
-	printf "$JSON_FORMAT" "$TOPIC/list/shopping" "$JoinedElements" "0" > /dev/udp/127.0.0.1/$MQTTUDP
+	send_mqtt "list/shopping" "$JoinedElements"
 
 }
 
@@ -442,13 +449,8 @@ function query_todolist
 	local JoinedElements=$(implode " $listDelimiter " "${Elements[@]}")
 	echo "$JoinedElements"
 	
-	local sendTopic="$TOPIC/list/todo"
-	JSON_FORMAT='{ "topic":"%s", "value":"%s", "retain":"%s" }'
 	echo Sende an MQTT Gateway...
-	# printf "$JSON_FORMAT" "$TOPIC/list/todo" "$JoinedElements" "0" 
-	# printf "$JSON_FORMAT" "$TOPIC/list/todo" "$JoinedElements" "0" > /dev/udp/127.0.0.1/$MQTTUDP
-
-	jq -r -n --arg topic "$sendTopic" --arg value "$JoinedElements" '{ topic:($topic), value:($value)}' > /dev/udp/127.0.0.1/$MQTTUDP
+	send_mqtt "list/todo" "$JoinedElements"
 
 
 }
